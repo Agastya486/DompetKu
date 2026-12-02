@@ -14,9 +14,18 @@ $error = '';
 $success = '';
 
 // Fetch user data from DB
+$viewerId = (int) $_SESSION['user_id'];
+$targetId = isset($_GET['id']) ? (int) $_GET['id'] : $viewerId;
+
+// Block: you can only view your own profile
+if ($targetId !== $viewerId) {
+    header('Location: profile.php');
+    exit;
+}
+
 try {
     $stmt = $pdo->prepare("SELECT * FROM users WHERE id = :id LIMIT 1");
-    $stmt->execute([':id' => $_SESSION['user_id']]);
+    $stmt->execute([':id' => $targetId]);
     $user = $stmt->fetch();
 
     if (!$user) {
